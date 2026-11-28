@@ -16,18 +16,9 @@ export class NotFoundError extends AppError {
 	}
 }
 
-// export class ValidationError extends AppError {
-// 	public details?: Record<string, string[]>;
-// 	constructor(message: string, details?: Record<string, string[]>) {
-// 		super(400, message, "VALIDATION_ERROR");
-// 		this.name = "ValidationError";
-// 		this.details = details;
-// 	}
-// }
-
 export class ConflictError extends AppError {
 	constructor(message: string) {
-		super(400, message, "CONFLICT");
+		super(409, message, "CONFLICT");
 		this.name = "ConflictError";
 	}
 }

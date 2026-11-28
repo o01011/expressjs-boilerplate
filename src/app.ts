@@ -2,13 +2,12 @@ import { OpenAPIRegistry, OpenApiGeneratorV3 } from "@asteasolutions/zod-to-open
 import cors from "cors";
 import express from "express";
 import swaggerUi from "swagger-ui-express";
-import { env } from "./config/config.ts";
-import { errorMiddleware } from "./middlewares/error.middleware.ts";
-import { loggerMiddleware } from "./middlewares/logger.middleware.ts";
-import { notFoundHandlerMiddleware } from "./middlewares/not-found.middleware.ts";
-import { requestIdMiddleware } from "./middlewares/request-id.middleware.ts";
-import healthCheckRouter from "./routes/health-check.route.ts";
-import { taskOpenApiRegistry, taskRouter } from "./routes/task.route.ts";
+import { env } from "./core/config/config.ts";
+import { errorMiddleware } from "./core/middlewares/error.middleware.ts";
+import { loggerMiddleware } from "./core/middlewares/logger.middleware.ts";
+import { notFoundHandlerMiddleware } from "./core/middlewares/not-found.middleware.ts";
+import { requestIdMiddleware } from "./core/middlewares/request-id.middleware.ts";
+import { authenticationOpenApiRegistry, authenticationRouter } from "./modules/authentication/authentication.route.ts";
 
 const app = express();
 
@@ -26,7 +25,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(requestIdMiddleware);
 app.use(loggerMiddleware);
 
-const openApiRegistry = new OpenAPIRegistry([taskOpenApiRegistry]);
+const openApiRegistry = new OpenAPIRegistry([authenticationOpenApiRegistry]);
 const openApiGenerator = new OpenApiGeneratorV3(openApiRegistry.definitions, {
 	sortComponents: "alphabetically",
 });
@@ -40,8 +39,7 @@ const openApiSpec = openApiGenerator.generateDocument({
 });
 
 app.use("/api/v1/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
-app.use("/api/v1/health-checks", healthCheckRouter);
-app.use("/api/v1/tasks", taskRouter);
+app.use("/api/v1/authentication", authenticationRouter);
 
 app.use(notFoundHandlerMiddleware);
 app.use(errorMiddleware);

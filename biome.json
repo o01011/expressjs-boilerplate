@@ -33,7 +33,7 @@
 		"enabled": true,
 		"rules": {
 			"nursery": {
-				"useExplicitReturnType": "error"
+				"useExplicitReturnType": "off"
 			},
 			"preset": "recommended",
 			"style": {

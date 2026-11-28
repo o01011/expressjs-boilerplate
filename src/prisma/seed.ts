@@ -1,36 +1,27 @@
-import { faker } from "@faker-js/faker";
-import { db } from "../db/db.ts";
-import { TaskPriority, TaskStatus } from "./generated/enums.ts";
+import bcrypt from "bcrypt";
+import { db } from "../core/db/db";
 
-const TASK_COUNT = 50;
-const TAG_NAMES = ["backend", "frontend", "devops", "bug", "feature", "documentation", "testing", "design", "performance", "security"];
+const USER_COUNT = 20;
 
-const main = async (): Promise<void> => {
+const main = async () => {
+	const password = await bcrypt.hash("password", 10);
+
 	await db.$transaction(async (tx) => {
-		await tx.task.deleteMany();
-		await tx.tag.deleteMany();
-
-		const tags = await Promise.all(TAG_NAMES.map((name) => tx.tag.create({ data: { name } })));
+		await tx.user.deleteMany();
 
 		await Promise.all(
-			Array.from({ length: TASK_COUNT }, () =>
-				tx.task.create({
+			Array.from({ length: USER_COUNT }, (_, index) =>
+				tx.user.create({
 					data: {
-						title: faker.hacker.phrase(),
-						description: faker.lorem.paragraph(),
-						status: faker.helpers.arrayElement(Object.values(TaskStatus)),
-						priority: faker.helpers.arrayElement(Object.values(TaskPriority)),
-						dueDate: faker.datatype.boolean() ? faker.date.soon({ days: 30 }) : null,
-						tags: {
-							connect: faker.helpers.arrayElements(tags, faker.number.int({ min: 1, max: 3 })).map(({ id }) => ({ id })),
-						},
+						email: `user${index}@example.com`,
+						password,
 					},
 				}),
 			),
 		);
 	});
 
-	console.info(`Seeded ${TASK_COUNT} tasks and ${TAG_NAMES.length} tags.`);
+	console.info(`Seeded ${USER_COUNT} users.`);
 };
 
 main()
