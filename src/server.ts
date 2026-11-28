@@ -1,6 +1,6 @@
 import app from "./app.ts";
-import { env } from "./config/config.ts";
-import { db } from "./db/db.ts";
+import { env } from "./core/config/config.ts";
+import { db } from "./core/db/db.ts";
 
 const server = app.listen(env.APP_PORT, env.APP_HOST, () => {
 	console.log(`Server running at http://${env.APP_HOST}:${env.APP_PORT}`);
@@ -13,7 +13,7 @@ server.on("error", (error) => {
 	process.exit(1);
 });
 
-const shutdown = async (signal: NodeJS.Signals): Promise<void> => {
+const shutdown = async (signal: NodeJS.Signals) => {
 	console.log(`${signal} received, shutting down`);
 	setTimeout(() => process.exit(1), 10_000).unref();
 
