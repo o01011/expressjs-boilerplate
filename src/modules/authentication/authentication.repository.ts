@@ -1,8 +1,15 @@
 import { db } from "../../core/db/db";
+import type { PrismaClient } from "../../prisma/generated/client";
 
 export class AuthenticationRepository {
+	private readonly db: PrismaClient;
+
+	constructor() {
+		this.db = db;
+	}
+
 	async signUp(email: string, hashedPassword: string) {
-		return await db.user.create({
+		return await this.db.user.create({
 			data: {
 				email,
 				password: hashedPassword,
@@ -11,7 +18,7 @@ export class AuthenticationRepository {
 	}
 
 	async findByEmail(email: string) {
-		return await db.user.findUnique({
+		return await this.db.user.findUnique({
 			where: { email },
 		});
 	}
