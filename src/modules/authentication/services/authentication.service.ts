@@ -2,11 +2,14 @@ import bcrypt from "bcrypt";
 import { AuthenticationRepository } from "../authentication.repository";
 import { JwtService } from "./jwt.service";
 
+const authenticationRepository = new AuthenticationRepository();
+const jwtService = new JwtService();
+
 export class AuthenticationService {
 	private readonly authenticationRepository: AuthenticationRepository;
 	private readonly jwtService: JwtService;
 
-	constructor(authenticationRepository: AuthenticationRepository, jwtService: JwtService) {
+	constructor() {
 		this.authenticationRepository = authenticationRepository;
 		this.jwtService = jwtService;
 	}

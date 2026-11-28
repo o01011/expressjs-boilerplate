@@ -2,10 +2,12 @@ import type { NextFunction, Request, Response } from "express";
 import { StatusCodes } from "http-status-codes";
 import { AuthenticationService } from "./services/authentication.service";
 
+const authenticationService = new AuthenticationService();
+
 export class AuthenticationController {
 	private readonly authenticationService: AuthenticationService;
 
-	constructor(authenticationService: AuthenticationService) {
+	constructor() {
 		this.authenticationService = authenticationService;
 	}
 

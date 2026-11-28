@@ -1,13 +1,10 @@
 import { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 import { Router } from "express";
 import { AuthenticationController } from "./authentication.controller";
-import { AuthenticationRepository } from "./authentication.repository";
 import { signInDto } from "./dtos/sign-in.dto";
 import { signUpDto } from "./dtos/sign-up.dto";
-import { AuthenticationService } from "./services/authentication.service";
-import { JwtService } from "./services/jwt.service";
 
-const authenticationController = new AuthenticationController(new AuthenticationService(new AuthenticationRepository(), new JwtService()));
+const authenticationController = new AuthenticationController();
 
 export const authenticationOpenApiRegistry = new OpenAPIRegistry();
 export const authenticationRouter = Router();
