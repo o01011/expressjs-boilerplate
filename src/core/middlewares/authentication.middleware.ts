@@ -11,7 +11,7 @@ export const authenticationMiddleware = (req: Request, res: Response, next: Next
 	}
 
 	try {
-		const jwtSecret = env.JWT_SECRET;
+		const jwtSecret = env.JWT_ACCESS_SECRET;
 		const decoded = jwt.verify(token, jwtSecret);
 
 		if (typeof decoded === "object" && "id" in decoded) {

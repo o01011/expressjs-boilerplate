@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 
-export const errorMiddleware = (
+export const errorHandler = (
 	err: Error & { statusCode?: number; code?: string; details?: Record<string, string[]> },
 	req: Request,
 	res: Response,

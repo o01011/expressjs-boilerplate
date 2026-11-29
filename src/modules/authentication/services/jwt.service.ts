@@ -1,10 +1,34 @@
-import jwt, { type SignOptions } from "jsonwebtoken";
+import jwt, { type JwtPayload, type SignOptions } from "jsonwebtoken";
 import { env } from "../../../core/config/config";
 
+type TokenPayload = {
+	id: string;
+} & JwtPayload;
+
 export class JwtService {
-	generateToken(userId: string) {
-		return jwt.sign({ id: userId }, env.JWT_SECRET, {
-			expiresIn: env.JWT_EXPIRES_IN as SignOptions["expiresIn"],
+	generateTokens(userId: string) {
+		const accessToken = jwt.sign({ id: userId }, env.JWT_ACCESS_SECRET, {
+			expiresIn: env.JWT_ACCESS_EXPIRES_IN as SignOptions["expiresIn"],
 		});
+
+		const refreshToken = jwt.sign({ id: userId }, env.JWT_ACCESS_SECRET, {
+			expiresIn: env.JWT_ACCESS_EXPIRES_IN as SignOptions["expiresIn"],
+		});
+
+		return { accessToken, refreshToken };
+	}
+
+	async verify(token: string, secret: string) {
+		try {
+			const decoded = jwt.verify(token, secret);
+
+			if (typeof decoded === "object" && decoded !== null && "id" in decoded) {
+				throw new Error("Forbidden");
+			}
+
+			return decoded as TokenPayload;
+		} catch {
+			throw new Error("Forbidden");
+		}
 	}
 }
