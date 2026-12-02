@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
 import { env } from "../../../core/config/config";
+import { ConflictError, ForbiddenError, NotFoundError } from "../../../core/utils/errors.util";
 import { AuthenticationRepository } from "../authentication.repository";
 import { JwtService } from "./jwt.service";
 
@@ -18,16 +19,22 @@ export class AuthenticationService {
 	async signUp(email: string, password: string) {
 		const hashedPassword = await bcrypt.hash(password, 10);
 
-		const user = await this.authenticationRepository.create(email, hashedPassword);
+		const user = await this.authenticationRepository.findByEmail(email);
 
-		return this.jwtService.generateTokens(user.id);
+		if (user) {
+			throw new ForbiddenError("User with the same credentials already exists.");
+		}
+
+		const createdUser = await this.authenticationRepository.create(email, hashedPassword);
+
+		return this.jwtService.generateTokens(createdUser.id);
 	}
 
 	async signIn(email: string, password: string) {
 		const user = await this.authenticationRepository.findByEmail(email);
 
 		if (!user || !(await bcrypt.compare(password, user.password))) {
-			throw new Error("Invalid credentials");
+			throw new ForbiddenError("Invalid credentials");
 		}
 
 		return this.jwtService.generateTokens(user.id);
@@ -37,13 +44,13 @@ export class AuthenticationService {
 		const user = await this.authenticationRepository.findByRefreshToken(refreshToken);
 
 		if (!user) {
-			throw new Error("Forbidden");
+			throw new NotFoundError("User not founded");
 		}
 
 		const decoded = await this.jwtService.verify(refreshToken, env.JWT_REFRESH_SECRET);
 
 		if (decoded.id !== user.id) {
-			throw new Error("Forbidden");
+			throw new ConflictError("Invalid credentials");
 		}
 
 		const { accessToken } = this.jwtService.generateTokens(user.id);

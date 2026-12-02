@@ -1,29 +1,20 @@
 import type { NextFunction, Request, Response } from "express";
 
-export const errorHandler = (
-	err: Error & { statusCode?: number; code?: string; details?: Record<string, string[]> },
-	req: Request,
-	res: Response,
-	_next: NextFunction,
-) => {
-	const statusCode = err.statusCode ?? 500;
-	const code = err.code ?? "INTERNAL_SERVER_ERROR";
-	const message = err.message ?? "Internal server error";
-	const requestId = req.headers["x-request-id"] as string | undefined;
+export const errorHandler = (err: Error & { statusCode: number; code: string }, req: Request, res: Response, _next: NextFunction) => {
+	const statusCode = err.statusCode;
+	const code = err.code;
+	const name = err.name;
+	const message = err.message;
+	const requestId = req.headers["x-request-id"] as string;
 
-	if (statusCode === 500) {
-		console.error("Unhandled error", {
-			message: err.message,
-			stack: err.stack,
-			requestId,
-		});
-	}
+	console.error(err.stack);
 
 	res.status(statusCode).json({
 		error: {
+			statusCode,
 			code,
+			name,
 			message,
-			details: err.details,
 			requestId,
 		},
 	});

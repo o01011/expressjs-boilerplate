@@ -1,5 +1,6 @@
 import jwt, { type JwtPayload, type SignOptions } from "jsonwebtoken";
 import { env } from "../../../core/config/config";
+import { ForbiddenError } from "../../../core/utils/errors.util";
 
 type TokenPayload = {
 	id: string;
@@ -23,12 +24,12 @@ export class JwtService {
 			const decoded = jwt.verify(token, secret);
 
 			if (typeof decoded === "object" && decoded !== null && "id" in decoded) {
-				throw new Error("Forbidden");
+				throw new ForbiddenError("Invalid credentials");
 			}
 
 			return decoded as TokenPayload;
 		} catch {
-			throw new Error("Forbidden");
+			throw new ForbiddenError("Invalid credentials");
 		}
 	}
 }
