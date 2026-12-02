@@ -1,6 +1,6 @@
 import { StatusCodes } from "http-status-codes";
 
-export class AppError extends Error {
+class AppError extends Error {
 	public statusCode: number;
 	public code: string;
 
@@ -27,8 +27,8 @@ export class ForbiddenError extends AppError {
 }
 
 export class NotFoundError extends AppError {
-	constructor(resource: string, id: string) {
-		super(404, `${resource} with id '${id}' not found`, "NOT_FOUND");
+	constructor(message: string) {
+		super(404, message, "NOT_FOUND");
 		this.name = "NotFoundError";
 	}
 }

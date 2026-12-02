@@ -1,6 +1,6 @@
 import bcrypt from "bcrypt";
 import { env } from "../../../core/config/config";
-import { ForbiddenError } from "../../../core/utils/errors.util";
+import { ConflictError, ForbiddenError, NotFoundError } from "../../../core/utils/errors.util";
 import { AuthenticationRepository } from "../authentication.repository";
 import { JwtService } from "./jwt.service";
 
@@ -44,13 +44,13 @@ export class AuthenticationService {
 		const user = await this.authenticationRepository.findByRefreshToken(refreshToken);
 
 		if (!user) {
-			throw new ForbiddenError("Invalid credentials");
+			throw new NotFoundError("User not founded");
 		}
 
 		const decoded = await this.jwtService.verify(refreshToken, env.JWT_REFRESH_SECRET);
 
 		if (decoded.id !== user.id) {
-			throw new ForbiddenError("Invalid credentials");
+			throw new ConflictError("Invalid credentials");
 		}
 
 		const { accessToken } = this.jwtService.generateTokens(user.id);
