@@ -1,8 +1,9 @@
 import "dotenv/config";
 import { z } from "zod";
+import { Environments } from "../consts/environments.const";
 
 const envSchema = z.object({
-	NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+	NODE_ENV: z.enum(Object.values(Environments)).default(Environments.DEVELOPMENT),
 
 	APP_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
 	APP_HOST: z.string().default("0.0.0.0"),
@@ -39,8 +40,7 @@ const envSchema = z.object({
 const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
-	console.error("Invalid environment variables");
-	console.error(z.flattenError(parsed.error).fieldErrors);
+	console.error("Invalid environment variables", z.flattenError(parsed.error).fieldErrors);
 	process.exit(1);
 }
 

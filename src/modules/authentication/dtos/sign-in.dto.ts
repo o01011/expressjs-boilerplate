@@ -8,4 +8,4 @@ export const signInDto = z
 		email: z.email(),
 		password: z.string(),
 	})
-	.openapi("SignInDto", { description: "" });
+	.openapi("SignInDto", { description: "Sign in DTO." });
